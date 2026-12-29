@@ -1,211 +1,164 @@
 # LifeOS
 
-> **¿Qué cabe hoy, de forma realista?**
+> What realistically fits today?
 
-Una aplicación web personal para organizar solo el día actual.  
-No planifica semanas. No optimiza productividad. No motiva. No gamifica.
+LifeOS is a personal daily planner. It is built around a single constraint: plan only what belongs on the current day. The product question is simple: **what realistically fits today?**
 
----
-
-## 🚀 Inicio Rápido
-
-```bash
-# 1. Instalar
-npm install
-
-# 2. Configurar Supabase (ver SUPABASE_SETUP.md)
-# - Crear proyecto en supabase.com
-# - Ejecutar supabase/schema.sql
-# - Copiar credenciales
-
-# 3. Crear .env.local
-cp .env.local.example .env.local
-# (Editar con tus credenciales)
-
-# 4. Ejecutar
-npm run dev
-```
-
-Abre [http://localhost:3000](http://localhost:3000)
-
-📖 **[Guía completa de 5 pasos →](QUICKSTART.md)**
+Built by **Izan Rubio Cerezo**, junior full-stack developer.
 
 ---
 
-## 📁 Estructura del Proyecto
+## Features
+
+### Today (`/today`)
+- Energy level for the day: **Low**, **Medium**, or **High**
+- Task list capped at **12** items
+- Add a task with Enter, complete it with a checkbox, delete it from the row
+- Daily note that saves as you type
+- Optional day-feeling mark on a 1–10 scale (click again to clear)
+
+### Calendar (`/calendar`)
+- Month view colored by recorded energy
+- Select a past day to review completed tasks, the daily note, and energy
+- Today’s cell opens `/today`
+- Future days stay visible and cannot be opened
+
+### Auth (`/auth/login`)
+- Email and password sign-in
+- New account registration on the same page
+- Unauthenticated visits to `/today` and `/calendar` redirect to login
+
+`/` redirects to `/today`. Past days are reviewed on `/calendar`.
+
+---
+
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| App | Next.js 15 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Supabase Auth, PostgreSQL, Row Level Security |
+| Client | `@supabase/ssr` browser client |
+
+The UI is a dark, single-purpose daily log. Data is stored per user in Supabase.
+
+---
+
+## Project structure
 
 ```
 app/
-  auth/login/    → Autenticación
-  today/         → Vista principal (energía + tareas + nota)
-  history/       → Días anteriores
-
+  auth/login/     Sign in and sign up
+  today/          Current-day planner
+  calendar/       Month calendar and past-day details
+  page.tsx        Redirects to /today
+components/
+  DayFeeling.tsx  Optional 1–10 day-feeling control
 lib/
-  supabase.ts    → Cliente Supabase + tipos
-
+  supabase.ts     Supabase client and TypeScript types
 supabase/
-  schema.sql     → Base de datos + RLS
+  schema.sql      Tables, indexes, and RLS policies
+docs/
+  supabase.md     Detailed Supabase setup
+  architecture.md Data model, routes, and auth flow
+  deployment.md   Production deploy notes
 ```
 
 ---
 
-## 🎯 Características
+## Getting started
 
-### `/today` (Vista Principal)
-- **Energía**: Selector de 3 niveles (low/medium/high)
-- **Tareas**: Máximo 12 por día, completar con checkbox
-- **Nota**: Autosave automático
+### Prerequisites
 
-### `/history`
-- Lista de días anteriores
-- Tareas completadas por día
-- Sin gráficas ni estadísticas
+- Node.js 18 or later
+- npm
+- A free [Supabase](https://supabase.com) project
 
-### `/auth/login`
-- Email + password
-- Google OAuth (opcional)
-
----
-
-## 🛠️ Stack Técnico
-
-- **Frontend**: Next.js 15 (App Router) + TypeScript + TailwindCSS
-- **Backend**: Supabase (Auth + PostgreSQL + RLS)
-- **Diseño**: Dark mode first, minimalista
-
----
-
-## 📊 Base de Datos
-
-### Tabla: `daily_entries`
-- Un registro por día y usuario
-- Campos: `energy_level`, `note`
-- RLS activado
-
-### Tabla: `tasks`
-- Tareas asociadas a un día
-- Máximo 12 tareas por día
-- Campos: `title`, `completed`
-- RLS activado
-
----
-
-## 🎨 Principios de Diseño
-
-1. **El día es la única unidad temporal**
-2. **Menos opciones = menos fricción mental**
-3. **UX silenciosa, sin juicios**
-4. **Uso diario < 2 minutos**
-
----
-
-## 🚫 Lo que NO es LifeOS
-
-- ❌ Un planificador semanal
-- ❌ Un optimizador de productividad
-- ❌ Una app de hábitos
-- ❌ Un sistema de gamificación
-- ❌ Una herramienta colaborativa
-
----
-
-## 📖 Documentación
-
-| Documento | Descripción |
-|-----------|-------------|
-| **[INDEX.md](INDEX.md)** | Índice de toda la documentación |
-| **[QUICKSTART.md](QUICKSTART.md)** | 5 pasos para empezar |
-| **[ARCHITECTURE.md](ARCHITECTURE.md)** | Detalles técnicos completos |
-| **[SUPABASE_SETUP.md](SUPABASE_SETUP.md)** | Configuración de Supabase |
-| **[DEPLOYMENT.md](DEPLOYMENT.md)** | Guías de despliegue |
-| **[CHECKLIST.md](CHECKLIST.md)** | Lista de verificación |
-
----
-
-## ⚙️ Comandos
+### 1. Install
 
 ```bash
-npm run dev    # Desarrollo (http://localhost:3000)
-npm run build  # Build de producción
-npm start      # Ejecutar build
-npm run lint   # Linting
+git clone https://github.com/izanrubio/LifeOS.git
+cd LifeOS
+npm install
+```
+
+### 2. Create the database
+
+1. Open your Supabase project.
+2. Go to **SQL Editor** → **New query**.
+3. Paste the full contents of [`supabase/schema.sql`](supabase/schema.sql).
+4. Run the query.
+
+That script creates `daily_entries` and `tasks`, enables Row Level Security, and adds the per-user policies.
+
+Keep **Authentication → Providers → Email** enabled. Email confirmation can stay on or off depending on how you want local sign-up to behave.
+
+### 3. Configure environment variables
+
+```bash
+cp .env.local.example .env.local
+```
+
+In Supabase, open **Project Settings → API** and copy:
+
+- **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+- **anon public** key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Use the `anon` key, not the `service_role` key. `.env.local` is gitignored.
+
+### 4. Run
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). You should land on the login page, then `/today` after signing in.
+
+Longer Supabase notes, including troubleshooting, are in [`docs/supabase.md`](docs/supabase.md).
+
+---
+
+## Scripts
+
+```bash
+npm run dev     # Development server at http://localhost:3000
+npm run build   # Production build
+npm start       # Serve the production build
+npm run lint    # ESLint
 ```
 
 ---
 
-## 🌐 Despliegue
+## Data model
 
-**Recomendado**: [Vercel](https://vercel.com)
+**`daily_entries`** — one row per user per date  
+`energy_level` (`low` | `medium` | `high`), `note`, optional `day_feeling` (1–10)
 
-1. Push a GitHub
-2. Importar en Vercel
-3. Configurar variables de entorno
-4. Deploy automático
+**`tasks`** — tasks for a given user and date  
+`title`, `completed`
 
-📖 **[Guía completa de despliegue →](DEPLOYMENT.md)**
-
----
-
-## 🔒 Seguridad
-
-- Row Level Security (RLS) en todas las tablas
-- Middleware protege rutas automáticamente
-- Session cookies HTTP-only
-- Solo `anon` key expuesta al cliente
+Both tables use Row Level Security so a signed-in user can read and write only their own rows (`auth.uid() = user_id`).
 
 ---
 
-## ✅ Verificación
+## Deploy
 
-Después de configurar, verifica que:
+Vercel is the simplest host for this Next.js app:
 
-- [ ] Puedes registrarte
-- [ ] Puedes marcar energía
-- [ ] Puedes añadir tareas
-- [ ] Puedes completar tareas
-- [ ] La nota se guarda automáticamente
-- [ ] Puedes ver el historial
+1. Import the GitHub repository.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. Deploy.
+4. In Supabase, add the production URL under **Authentication → URL Configuration**.
 
-📖 **[Checklist completo →](CHECKLIST.md)**
+See [`docs/deployment.md`](docs/deployment.md) for the full checklist.
 
 ---
 
-## 🆘 Troubleshooting
+## Documentation
 
-### "Invalid API key"
-→ Verifica que usas `anon` key, no `service_role`
-
-### "relation does not exist"
-→ Re-ejecuta `supabase/schema.sql`
-
-### No puedo hacer login
-→ Verifica políticas RLS en Supabase
-
-📖 **[Más soluciones →](SUPABASE_SETUP.md#troubleshooting)**
-
----
-
-## 📝 Filosofía
-
-> LifeOS es honesto, usable y rápido de abrir cada mañana.
-
-No intenta ser más de lo que es: una herramienta para responder **"¿Qué cabe hoy?"**
-
----
-
-## 📄 Licencia
-
-MIT
-
----
-
-## 🔗 Enlaces Útiles
-
-- [Supabase Dashboard](https://supabase.com/dashboard)
-- [Next.js Docs](https://nextjs.org/docs)
-- [TailwindCSS Docs](https://tailwindcss.com/docs)
-- [Vercel](https://vercel.com)
-
----
-
-**¿Listo para empezar?** → [QUICKSTART.md](QUICKSTART.md)
+| Document | Purpose |
+| --- | --- |
+| [docs/supabase.md](docs/supabase.md) | Project setup, schema, keys, troubleshooting |
+| [docs/architecture.md](docs/architecture.md) | Routes, data flow, and security model |
+| [docs/deployment.md](docs/deployment.md) | Vercel deploy and post-deploy checks |
